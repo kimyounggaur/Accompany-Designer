@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="refresh" content="0; url=web-warp.html">
+<title>Accompany Designer</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #141414;
+    --border: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #888;
+    --accent: #ff9500;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  main {
+    width: min(520px, calc(100vw - 32px));
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    letter-spacing: 0;
+  }
+  p {
+    margin: 0 0 20px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accompany Designer</h1>
+    <p>메인 앱으로 이동 중입니다. 자동으로 이동하지 않으면 아래 버튼을 눌러 주세요.</p>
+    <a href="web-warp.html">Open Web Warp</a>
+  </main>
+</body>
+</html>
