@@ -723,6 +723,7 @@ body {
     </div>
     <div class="admin-actions">
       <button class="btn primary" id="adminSaveBtn">SAVE LANDING</button>
+      <button class="btn" id="adminOpenEditorBtn">GO EDITOR</button>
       <button class="btn" id="adminPreviewBtn">PREVIEW</button>
       <button class="btn" id="adminResetBtn">RESET TEXT</button>
       <button class="btn" id="adminLogoutBtn">LOGOUT</button>
@@ -1013,6 +1014,7 @@ const els = {
   adminCancelBtn: document.getElementById('adminCancelBtn'),
   adminLoginError: document.getElementById('adminLoginError'),
   adminSaveBtn: document.getElementById('adminSaveBtn'),
+  adminOpenEditorBtn: document.getElementById('adminOpenEditorBtn'),
   adminPreviewBtn: document.getElementById('adminPreviewBtn'),
   adminResetBtn: document.getElementById('adminResetBtn'),
   adminLogoutBtn: document.getElementById('adminLogoutBtn'),
@@ -1250,6 +1252,15 @@ function resetLandingContent() {
   setTimeout(() => { els.adminSaveState.textContent = 'LOCAL'; }, 1200);
 }
 
+function goToEditorFromAdmin() {
+  els.adminPanel.classList.remove('active');
+  if (!state.audioBuffer) {
+    els.fileInput.click();
+    return;
+  }
+  els.workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function initAudioChain() {
   disposeAudioChain();
   state.eq = new Tone.EQ3({ low: 0, mid: 0, high: 0 });
@@ -1302,6 +1313,7 @@ els.adminLoginModal.addEventListener('click', e => {
   if (e.target === els.adminLoginModal) closeAdminLogin();
 });
 els.adminSaveBtn.addEventListener('click', saveLandingContent);
+els.adminOpenEditorBtn.addEventListener('click', goToEditorFromAdmin);
 els.adminPreviewBtn.addEventListener('click', () => applyLandingContent(readAdminForm()));
 els.adminResetBtn.addEventListener('click', resetLandingContent);
 els.adminLogoutBtn.addEventListener('click', () => setAdminMode(false));
