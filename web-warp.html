@@ -64,7 +64,7 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 12px;
 }
 
 .status-bar {
@@ -105,6 +105,107 @@ body {
 .header-upload:hover {
   background: #ffb84d;
 }
+
+.admin-login-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.admin-login-btn:hover,
+.admin-login-btn.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.admin-panel {
+  display: none;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.admin-panel.active { display: block; }
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-field {
+  display: grid;
+  gap: 6px;
+}
+.admin-field.wide { grid-column: 1 / -1; }
+.admin-field label {
+  font-family: var(--mono);
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.admin-field input,
+.admin-field textarea {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 3px;
+  padding: 10px 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+}
+.admin-field textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+.admin-field input:focus,
+.admin-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 20;
+  padding: 20px;
+}
+.modal-backdrop.active { display: flex; }
+.login-modal {
+  width: min(420px, 100%);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+}
+.login-error {
+  display: none;
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-top: 10px;
+}
+.login-error.active { display: block; }
 
 .upload-zone {
   min-height: calc(100vh - 150px);
@@ -537,7 +638,9 @@ body {
   .header { flex-direction: column; align-items: flex-start; gap: 12px; }
   .header-actions { width: 100%; flex-direction: column; align-items: stretch; gap: 14px; }
   .status-bar { justify-content: space-between; gap: 12px; }
-  .header-upload { width: 100%; }
+  .header-upload,
+  .admin-login-btn { width: 100%; }
+  .admin-grid { grid-template-columns: 1fr; }
   .upload-zone { min-height: auto; padding: 36px 20px; }
   .landing-feature-grid { grid-template-columns: 1fr; }
   body { padding: 16px; }
@@ -550,6 +653,7 @@ body {
     <div class="logo">WEB<span class="dot">·</span>WARP <span class="ver">v0.2</span></div>
     <div class="header-actions">
       <button class="header-upload" id="headerUploadBtn">UPLOAD AUDIO</button>
+      <button class="admin-login-btn" id="adminLoginBtn">ADMIN LOGIN</button>
       <div class="status-bar">
         <span class="indicator" id="audioStatus">AUDIO</span>
         <span class="indicator" id="loadedStatus">LOADED</span>
@@ -558,32 +662,100 @@ body {
     </div>
   </div>
 
+  <div class="admin-panel" id="adminPanel">
+    <div class="panel-title">
+      <span>ADMIN / LANDING EDITOR</span>
+      <span class="accent" id="adminSaveState">LOCAL</span>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-field">
+        <label for="adminKicker">Kicker</label>
+        <input id="adminKicker" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminButton">Button Label</label>
+        <input id="adminButton" type="text">
+      </div>
+      <div class="admin-field wide">
+        <label for="adminTitle">Title</label>
+        <textarea id="adminTitle"></textarea>
+      </div>
+      <div class="admin-field wide">
+        <label for="adminCopy">Description</label>
+        <textarea id="adminCopy"></textarea>
+      </div>
+      <div class="admin-field wide">
+        <label for="adminHint">Upload Hint</label>
+        <input id="adminHint" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature1Label">Feature 1 Label</label>
+        <input id="adminFeature1Label" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature1Text">Feature 1 Text</label>
+        <input id="adminFeature1Text" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature2Label">Feature 2 Label</label>
+        <input id="adminFeature2Label" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature2Text">Feature 2 Text</label>
+        <input id="adminFeature2Text" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature3Label">Feature 3 Label</label>
+        <input id="adminFeature3Label" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature3Text">Feature 3 Text</label>
+        <input id="adminFeature3Text" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature4Label">Feature 4 Label</label>
+        <input id="adminFeature4Label" type="text">
+      </div>
+      <div class="admin-field">
+        <label for="adminFeature4Text">Feature 4 Text</label>
+        <input id="adminFeature4Text" type="text">
+      </div>
+    </div>
+    <div class="admin-actions">
+      <button class="btn primary" id="adminSaveBtn">SAVE LANDING</button>
+      <button class="btn" id="adminPreviewBtn">PREVIEW</button>
+      <button class="btn" id="adminResetBtn">RESET TEXT</button>
+      <button class="btn" id="adminLogoutBtn">LOGOUT</button>
+    </div>
+    <div class="hint-text">정적 HTML 버전이라 저장된 랜딩 문구는 이 브라우저의 localStorage에 보관됩니다.</div>
+  </div>
+
   <div class="upload-zone" id="uploadZone">
     <div>
-      <div class="landing-kicker">Browser Audio Workstation</div>
-      <h1 class="landing-title">Cut, warp, tune, and mix audio in one page.</h1>
+      <div class="landing-kicker" id="landingKicker">Browser Audio Workstation</div>
+      <h1 class="landing-title" id="landingTitle">Cut, warp, tune, and mix audio in one page.</h1>
     </div>
-    <p class="landing-copy">음원을 불러오면 파형 편집, BPM 자동 인식, BPM 조절, 리얼타임 스트레치, 피치 변경, EQ와 컴프레싱까지 바로 작업할 수 있습니다.</p>
+    <p class="landing-copy" id="landingCopy">음원을 불러오면 파형 편집, BPM 자동 인식, BPM 조절, 리얼타임 스트레치, 피치 변경, EQ와 컴프레싱까지 바로 작업할 수 있습니다.</p>
     <div class="landing-actions">
       <button class="landing-upload" id="landingUploadBtn">SELECT AUDIO</button>
-      <span class="landing-hint">DRAG & DROP · WAV · MP3 · OGG · FLAC · M4A</span>
+      <span class="landing-hint" id="landingHint">DRAG & DROP · WAV · MP3 · OGG · FLAC · M4A</span>
     </div>
     <div class="landing-feature-grid">
       <div class="landing-feature">
-        <div class="label">Edit</div>
-        <div class="text">구간 선택, 트림, 컷으로 필요한 부분만 빠르게 정리합니다.</div>
+        <div class="label" id="landingFeature1Label">Edit</div>
+        <div class="text" id="landingFeature1Text">구간 선택, 트림, 컷으로 필요한 부분만 빠르게 정리합니다.</div>
       </div>
       <div class="landing-feature">
-        <div class="label">Tempo</div>
-        <div class="text">BPM을 분석하고 목표 템포에 맞춰 실시간으로 스트레치합니다.</div>
+        <div class="label" id="landingFeature2Label">Tempo</div>
+        <div class="text" id="landingFeature2Text">BPM을 분석하고 목표 템포에 맞춰 실시간으로 스트레치합니다.</div>
       </div>
       <div class="landing-feature">
-        <div class="label">Pitch</div>
-        <div class="text">세미톤과 센트 단위로 키를 조절하고 모드를 바꿔 질감을 맞춥니다.</div>
+        <div class="label" id="landingFeature3Label">Pitch</div>
+        <div class="text" id="landingFeature3Text">세미톤과 센트 단위로 키를 조절하고 모드를 바꿔 질감을 맞춥니다.</div>
       </div>
       <div class="landing-feature">
-        <div class="label">Mix</div>
-        <div class="text">3밴드 EQ, 컴프레서, 출력 게인으로 기본 믹싱을 마무리합니다.</div>
+        <div class="label" id="landingFeature4Label">Mix</div>
+        <div class="text" id="landingFeature4Text">3밴드 EQ, 컴프레서, 출력 게인으로 기본 믹싱을 마무리합니다.</div>
       </div>
     </div>
     <input type="file" id="fileInput" accept="audio/*" style="display:none">
@@ -804,6 +976,25 @@ body {
   </div>
 </div>
 
+<div class="modal-backdrop" id="adminLoginModal" aria-hidden="true">
+  <div class="login-modal">
+    <div class="panel-title">
+      <span>ADMIN LOGIN</span>
+      <span class="accent">LOCKED</span>
+    </div>
+    <div class="admin-field">
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" placeholder="admin123">
+    </div>
+    <div class="admin-actions">
+      <button class="btn primary" id="adminSubmitBtn">LOGIN</button>
+      <button class="btn" id="adminCancelBtn">CANCEL</button>
+    </div>
+    <div class="login-error" id="adminLoginError">비밀번호가 맞지 않습니다.</div>
+    <div class="hint-text">기본 비밀번호는 admin123 입니다. 실제 서비스용 보안 로그인은 서버 인증이 필요합니다.</div>
+  </div>
+</div>
+
 <script>
 // ============================================================
 // Web Warp - Ableton-style audio warping in the browser
@@ -813,7 +1004,44 @@ body {
 const els = {
   uploadZone: document.getElementById('uploadZone'),
   headerUploadBtn: document.getElementById('headerUploadBtn'),
+  adminLoginBtn: document.getElementById('adminLoginBtn'),
+  adminPanel: document.getElementById('adminPanel'),
+  adminSaveState: document.getElementById('adminSaveState'),
+  adminLoginModal: document.getElementById('adminLoginModal'),
+  adminPassword: document.getElementById('adminPassword'),
+  adminSubmitBtn: document.getElementById('adminSubmitBtn'),
+  adminCancelBtn: document.getElementById('adminCancelBtn'),
+  adminLoginError: document.getElementById('adminLoginError'),
+  adminSaveBtn: document.getElementById('adminSaveBtn'),
+  adminPreviewBtn: document.getElementById('adminPreviewBtn'),
+  adminResetBtn: document.getElementById('adminResetBtn'),
+  adminLogoutBtn: document.getElementById('adminLogoutBtn'),
   landingUploadBtn: document.getElementById('landingUploadBtn'),
+  landingKicker: document.getElementById('landingKicker'),
+  landingTitle: document.getElementById('landingTitle'),
+  landingCopy: document.getElementById('landingCopy'),
+  landingHint: document.getElementById('landingHint'),
+  landingFeature1Label: document.getElementById('landingFeature1Label'),
+  landingFeature1Text: document.getElementById('landingFeature1Text'),
+  landingFeature2Label: document.getElementById('landingFeature2Label'),
+  landingFeature2Text: document.getElementById('landingFeature2Text'),
+  landingFeature3Label: document.getElementById('landingFeature3Label'),
+  landingFeature3Text: document.getElementById('landingFeature3Text'),
+  landingFeature4Label: document.getElementById('landingFeature4Label'),
+  landingFeature4Text: document.getElementById('landingFeature4Text'),
+  adminKicker: document.getElementById('adminKicker'),
+  adminTitle: document.getElementById('adminTitle'),
+  adminCopy: document.getElementById('adminCopy'),
+  adminButton: document.getElementById('adminButton'),
+  adminHint: document.getElementById('adminHint'),
+  adminFeature1Label: document.getElementById('adminFeature1Label'),
+  adminFeature1Text: document.getElementById('adminFeature1Text'),
+  adminFeature2Label: document.getElementById('adminFeature2Label'),
+  adminFeature2Text: document.getElementById('adminFeature2Text'),
+  adminFeature3Label: document.getElementById('adminFeature3Label'),
+  adminFeature3Text: document.getElementById('adminFeature3Text'),
+  adminFeature4Label: document.getElementById('adminFeature4Label'),
+  adminFeature4Text: document.getElementById('adminFeature4Text'),
   fileInput: document.getElementById('fileInput'),
   workspace: document.getElementById('workspace'),
   fileName: document.getElementById('fileName'),
@@ -899,6 +1127,129 @@ const WARP_MODES = {
   repitch: { grainSize: 0.10, overlap: 0.10, useGrain: false }, // varispeed - pitch follows tempo
 };
 
+const ADMIN_PASSWORD = 'admin123';
+const ADMIN_AUTH_KEY = 'webWarpAdminLoggedIn';
+const LANDING_STORAGE_KEY = 'webWarpLandingContent';
+const DEFAULT_LANDING = {
+  kicker: 'Browser Audio Workstation',
+  title: 'Cut, warp, tune, and mix audio in one page.',
+  copy: '음원을 불러오면 파형 편집, BPM 자동 인식, BPM 조절, 리얼타임 스트레치, 피치 변경, EQ와 컴프레싱까지 바로 작업할 수 있습니다.',
+  button: 'SELECT AUDIO',
+  hint: 'DRAG & DROP · WAV · MP3 · OGG · FLAC · M4A',
+  features: [
+    { label: 'Edit', text: '구간 선택, 트림, 컷으로 필요한 부분만 빠르게 정리합니다.' },
+    { label: 'Tempo', text: 'BPM을 분석하고 목표 템포에 맞춰 실시간으로 스트레치합니다.' },
+    { label: 'Pitch', text: '세미톤과 센트 단위로 키를 조절하고 모드를 바꿔 질감을 맞춥니다.' },
+    { label: 'Mix', text: '3밴드 EQ, 컴프레서, 출력 게인으로 기본 믹싱을 마무리합니다.' },
+  ],
+};
+
+function cloneLandingDefaults() {
+  return JSON.parse(JSON.stringify(DEFAULT_LANDING));
+}
+
+function getLandingContent() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LANDING_STORAGE_KEY) || 'null');
+    if (!saved) return cloneLandingDefaults();
+    return {
+      ...cloneLandingDefaults(),
+      ...saved,
+      features: DEFAULT_LANDING.features.map((feature, index) => ({
+        ...feature,
+        ...(saved.features?.[index] || {}),
+      })),
+    };
+  } catch (err) {
+    return cloneLandingDefaults();
+  }
+}
+
+function applyLandingContent(content) {
+  els.landingKicker.textContent = content.kicker;
+  els.landingTitle.textContent = content.title;
+  els.landingCopy.textContent = content.copy;
+  els.landingUploadBtn.textContent = content.button;
+  els.landingHint.textContent = content.hint;
+  content.features.forEach((feature, index) => {
+    els[`landingFeature${index + 1}Label`].textContent = feature.label;
+    els[`landingFeature${index + 1}Text`].textContent = feature.text;
+  });
+}
+
+function fillAdminForm(content) {
+  els.adminKicker.value = content.kicker;
+  els.adminTitle.value = content.title;
+  els.adminCopy.value = content.copy;
+  els.adminButton.value = content.button;
+  els.adminHint.value = content.hint;
+  content.features.forEach((feature, index) => {
+    els[`adminFeature${index + 1}Label`].value = feature.label;
+    els[`adminFeature${index + 1}Text`].value = feature.text;
+  });
+}
+
+function readAdminForm() {
+  return {
+    kicker: els.adminKicker.value.trim(),
+    title: els.adminTitle.value.trim(),
+    copy: els.adminCopy.value.trim(),
+    button: els.adminButton.value.trim() || DEFAULT_LANDING.button,
+    hint: els.adminHint.value.trim(),
+    features: [1, 2, 3, 4].map(index => ({
+      label: els[`adminFeature${index}Label`].value.trim(),
+      text: els[`adminFeature${index}Text`].value.trim(),
+    })),
+  };
+}
+
+function setAdminMode(isLoggedIn) {
+  localStorage.setItem(ADMIN_AUTH_KEY, isLoggedIn ? '1' : '0');
+  els.adminPanel.classList.toggle('active', isLoggedIn);
+  els.adminLoginBtn.classList.toggle('active', isLoggedIn);
+  els.adminLoginBtn.textContent = isLoggedIn ? 'ADMIN PAGE' : 'ADMIN LOGIN';
+  if (isLoggedIn) fillAdminForm(getLandingContent());
+}
+
+function openAdminLogin() {
+  els.adminLoginModal.classList.add('active');
+  els.adminLoginModal.setAttribute('aria-hidden', 'false');
+  els.adminLoginError.classList.remove('active');
+  els.adminPassword.value = '';
+  setTimeout(() => els.adminPassword.focus(), 0);
+}
+
+function closeAdminLogin() {
+  els.adminLoginModal.classList.remove('active');
+  els.adminLoginModal.setAttribute('aria-hidden', 'true');
+}
+
+function submitAdminLogin() {
+  if (els.adminPassword.value === ADMIN_PASSWORD) {
+    closeAdminLogin();
+    setAdminMode(true);
+    return;
+  }
+  els.adminLoginError.classList.add('active');
+}
+
+function saveLandingContent() {
+  const content = readAdminForm();
+  localStorage.setItem(LANDING_STORAGE_KEY, JSON.stringify(content));
+  applyLandingContent(content);
+  els.adminSaveState.textContent = 'SAVED';
+  setTimeout(() => { els.adminSaveState.textContent = 'LOCAL'; }, 1200);
+}
+
+function resetLandingContent() {
+  localStorage.removeItem(LANDING_STORAGE_KEY);
+  const content = cloneLandingDefaults();
+  fillAdminForm(content);
+  applyLandingContent(content);
+  els.adminSaveState.textContent = 'RESET';
+  setTimeout(() => { els.adminSaveState.textContent = 'LOCAL'; }, 1200);
+}
+
 function initAudioChain() {
   disposeAudioChain();
   state.eq = new Tone.EQ3({ low: 0, mid: 0, high: 0 });
@@ -933,6 +1284,27 @@ els.landingUploadBtn.addEventListener('click', e => {
   e.stopPropagation();
   els.fileInput.click();
 });
+els.adminLoginBtn.addEventListener('click', () => {
+  const isLoggedIn = localStorage.getItem(ADMIN_AUTH_KEY) === '1';
+  if (!isLoggedIn) {
+    openAdminLogin();
+    return;
+  }
+  els.adminPanel.classList.toggle('active');
+});
+els.adminSubmitBtn.addEventListener('click', submitAdminLogin);
+els.adminCancelBtn.addEventListener('click', closeAdminLogin);
+els.adminPassword.addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitAdminLogin();
+  if (e.key === 'Escape') closeAdminLogin();
+});
+els.adminLoginModal.addEventListener('click', e => {
+  if (e.target === els.adminLoginModal) closeAdminLogin();
+});
+els.adminSaveBtn.addEventListener('click', saveLandingContent);
+els.adminPreviewBtn.addEventListener('click', () => applyLandingContent(readAdminForm()));
+els.adminResetBtn.addEventListener('click', resetLandingContent);
+els.adminLogoutBtn.addEventListener('click', () => setAdminMode(false));
 els.uploadZone.addEventListener('dragover', e => {
   e.preventDefault();
   els.uploadZone.classList.add('dragover');
@@ -1668,6 +2040,8 @@ window.addEventListener('resize', () => {
 });
 
 // Init
+applyLandingContent(getLandingContent());
+setAdminMode(localStorage.getItem(ADMIN_AUTH_KEY) === '1');
 updateAllReadouts();
 updateSelectionReadouts();
 </script>
